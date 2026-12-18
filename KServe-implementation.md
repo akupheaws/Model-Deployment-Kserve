@@ -1,4 +1,4 @@
-# Kserve Demonstration for Iris model
+# Serve the intent classifier with KServe
 
 ### Install Cert Manager
 
@@ -58,10 +58,20 @@ kubectl get inferenceservice intent-classifier -n intent
 ### Port-forward to access the model
 
 ```
-kubectl -n ml port-forward svc/<svc-name> 8080:80
+kubectl -n intent get services
 ```
 
-### Inference the Model
+Identify the predictor Service and its **service port** in the output. In a separate terminal, replace the two values below with the name and port you found.
+
+```sh
+SERVICE_NAME='replace-with-predictor-service'
+SERVICE_PORT='80'
+kubectl -n intent port-forward "svc/$SERVICE_NAME" "8080:$SERVICE_PORT"
+```
+
+### Send a prediction request
+
+Keep the port forward running and send this request from the original terminal. This example uses the KServe V1 API. The standalone Flask app uses a different route and payload.
 
 ```
 curl -s -X POST http://localhost:8080/v1/models/intent-classifier:predict \
